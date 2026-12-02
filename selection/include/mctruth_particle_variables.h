@@ -206,6 +206,21 @@ namespace mctruth_pvars
     REGISTER_VAR_SCOPE(RegistrationScope::MCTruthParticle, calo_ke, calo_ke);
 
     /**
+     * @brief Variable aliasing the true kinetic energy of the primary for
+     * ke_calo_scaled.
+     * @details Generator-level primaries have no calorimetric energy
+     * reconstruction, so this alias returns @ref ke(p) unscaled so branches
+     * requesting "ke_calo_scaled" under type = "both_mctruth_particle" resolve
+     * cleanly.
+     * @tparam T the type of the GENIE primary (an entry of MCTruth::prim).
+     * @param p the primary to apply the variable on.
+     * @return the true kinetic energy of the primary (identical to ke(p)).
+     */
+    template<typename T>
+    double ke_calo_scaled(const T & p, std::vector<double> /*params*/ = {}) { return ke(p); }
+    REGISTER_VAR_SCOPE(RegistrationScope::MCTruthParticle, ke_calo_scaled, ke_calo_scaled);
+
+    /**
      * @brief Variable for the track length of the primary.
      * @details Read directly from the GENIE/G4-truth record (p.length),
      * unlike pvars::length, which reads a SPINE-reconstructed length.

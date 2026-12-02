@@ -253,6 +253,41 @@ namespace pvars
     REGISTER_VAR_SCOPE(RegistrationScope::BothParticle, ke, ke);
 
     /**
+     * @brief Variable for particle kinetic energy with a calorimetric energy
+     * scale correction applied to particles using calo_ke.
+     * @details Mirrors @ref pvars::ke, applying a multiplicative factor of
+     * 1 / scale (defaulting to 1 / 0.956) to reconstructed particles that use
+     * @ref calo_ke (i.e. showers with pid < 2). Reconstructed tracks (csda_ke /
+     * mcs_ke) and true particles are returned unscaled.
+     * @tparam T the type of particle (true or reco).
+     * @param p the particle to apply the variable on.
+     * @param params optional vector where params[0] is the calorimetric scale
+     * factor to divide by (defaults to 0.956).
+     * @return the scaled kinetic energy of the particle in GeV.
+     */
+    template<class T>
+    double ke_calo_scaled(const T & p, std::vector<double> params = {0.956,})
+    {
+        if constexpr (std::is_same_v<T, caf::SRParticleTruthDLPProxy>)
+        {
+            return ke(p);
+        }
+        else
+        {
+            if(pvars::pid(p) < 2) [[likely]]
+            {
+                double scale = params.empty() ? 0.956 : params[0];
+                return calo_ke(p) / scale;
+            }
+            else
+            {
+                return p.is_contained ? csda_ke(p) : mcs_ke(p);
+            }
+        }
+    }
+    REGISTER_VAR_SCOPE(RegistrationScope::BothParticle, ke_calo_scaled, ke_calo_scaled);
+
+    /**
      * @brief Variable for the best estimate of the particle energy.
      * @details At the most basic decision level, this is based on the
      * shower/track designation. Showers can only be reconstructed
